@@ -264,8 +264,13 @@ const SYN = {bayi:"popok bayi",pampers:"popok",jilbab:"jilbab hijab bergo",hijab
   pancing:"pancing joran reel senar kail umpan tegek",skincare:"skincare serum peeling wajah",
   dapur:"dapur air fryer chopper panci rice cooker rak",gadget:"tws earbuds headset gadget",
   earphone:"tws earbuds headset",motor:"motor helm holder cover lampu"};
-let qTimer;
-$("q").oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(renderProducts, 200); };
+$("q").oninput = () => {
+  if($("q").value.trim() && activeCat !== "Semua"){
+    activeCat = "Semua";
+    document.querySelectorAll("#cats .chip").forEach(x=>x.classList.toggle("on", x.dataset.cat==="Semua"));
+  }
+  renderProducts();
+};
 $("sort").onchange = renderProducts; $("plat").onchange = renderProducts;
 
 function filtered(){
