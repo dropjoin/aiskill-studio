@@ -62,8 +62,7 @@ module.exports = async (req, res) => {
       if (!r.ok) {
         const detail = await r.text().catch(() => "");
         console.error("resend_send_failed", r.status, detail.slice(0, 500));
-        return res.status(502).json({ error: "send_failed",
-          resendStatus: r.status, resendDetail: detail.slice(0, 300) });
+        return res.status(502).json({ error: "send_failed" });
       }
     }
     const out = { ok: true, token: sign(payload, secret), ttl: TTL_MS / 1000 };
