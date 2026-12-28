@@ -76,7 +76,8 @@ pre{white-space:pre-wrap;background:var(--alt);border-radius:14px;padding:14px;f
     <span class="badge">AISKILL</span>
     <h1>Produk viral, komisi jelas,<br><span class="grad">naskah unik tiap generate</span></h1>
     <p>Temukan produk terlaris TikTok Shop &amp; Shopee, lihat estimasi komisi per penjualan sebelum posting, lalu buat naskah promosi yang beda untuk tiap kreator. Bukan bank konten, link affiliate tetap punya kamu sendiri.</p>
-    <a class="btn" href="#daftar">Mulai gratis, cukup 1 klik Shopee</a>
+    <button class="btn" id="btnStart">Mulai gratis</button>
+    <p class="small" style="margin-top:8px">Daftar pakai email Gmail atau Yahoo, langsung masuk studio.</p>
     <div class="ticker" id="ticker"></div>
   </div>
 
@@ -106,7 +107,7 @@ pre{white-space:pre-wrap;background:var(--alt);border-radius:14px;padding:14px;f
 
   <section class="wrap rv" id="harga">
     <h2>Harga</h2>
-    <p class="sub">Masuk studio gratis lewat gerbang klik Shopee. Paket berbayar untuk yang mau akses penuh tanpa ribet.</p>
+    <p class="sub">Mulai gratis dari tombol di atas. Paket berbayar untuk yang mau akses penuh tanpa ribet.</p>
     <div class="grid g2">
       <div class="card"><span class="badge">STARTER</span><div class="price">Rp29.000</div>
         <p class="small">Akses studio, produk viral semua kategori, breakdown komisi, generator naskah, taktik per platform.</p>
@@ -130,14 +131,13 @@ pre{white-space:pre-wrap;background:var(--alt);border-radius:14px;padding:14px;f
       <label>Email (gmail.com / yahoo.com)</label><input id="inEmail" type="email" autocomplete="email" placeholder="nama@gmail.com">
       <label>Password (minimal 8 karakter)</label><input id="inPass" type="password" autocomplete="current-password" placeholder="••••••••">
       <div class="err" id="authErr"></div>
-      <button class="btn" id="btnSubmitAuth" style="width:100%">Daftar, lanjut klik link Shopee</button>
-      <p class="small">Setelah daftar/masuk, kamu wajib klik 1 link Shopee untuk membuka akses studio selama 7 jam. Tanpa kuis brand.</p>
+      <button class="btn" id="btnSubmitAuth" style="width:100%">Daftar &amp; mulai gratis</button>
+      <p class="small">Sekali klik langsung masuk studio, tanpa kuis dan tanpa ribet.</p>
     </div>
   </section>
 
   <section class="wrap rv">
     <h2>FAQ</h2>
-    <details><summary>Kenapa harus klik link Shopee dulu?</summary><p class="small">Itu gerbang akses gratisnya. Satu klik membuka studio 7 jam, tanpa kuis dan tanpa bayar. Link-nya link affiliate admin, jadi klik kamu membantu studio ini tetap jalan.</p></details>
     <details><summary>Komisinya beneran segitu?</summary><p class="small">Yang kami tampilkan estimasi jujur: Shopee memakai komisi dasar resmi 1,5% non-elektronik / 0,5% elektronik, maks Rp10.000, di luar Komisi XTRA penjual yang tidak dipublikasikan. TikTok Shop memakai kisaran kategori berlabel estimasi. Angka pastinya selalu cek di Shopee Affiliate atau keranjang kuning sebelum posting.</p></details>
     <details><summary>Ini bank konten?</summary><p class="small">Bukan. Naskah dibuat unik per pengguna, produk, platform, dan gaya. Naskah copas massal rawan kena konten tidak orisinal, jadi kami memang menghindarinya.</p></details>
     <details><summary>Link affiliate siapa yang dipakai?</summary><p class="small">Link kamu sendiri, disimpan di akunmu dan otomatis masuk ke naskah. Komisi masuk ke akun affiliate kamu, bukan ke kami. Tidak ada upline.</p></details>
@@ -154,15 +154,12 @@ pre{white-space:pre-wrap;background:var(--alt);border-radius:14px;padding:14px;f
 
 <main id="gate" class="hidden">
   <div class="wrap hero">
-    <span class="badge">GRATIS</span>
-    <h1>Masuk gratis,<br><span class="grad">cukup 1 klik</span></h1>
-    <div class="card" style="max-width:560px;margin:18px auto;text-align:left">
-      <div class="step"><div class="stepn">1</div><div>Kamu sudah daftar/masuk. Bagus, tinggal satu langkah.</div></div>
-      <div class="step"><div class="stepn">2</div><div>Klik tombol di bawah, link Shopee terbuka di tab baru.</div></div>
-      <div class="step"><div class="stepn">3</div><div>Balik ke sini, akses studio terbuka 7 jam. Tanpa kuis brand, tanpa bayar.</div></div>
-      <button class="btn" id="btnGate" style="width:100%;margin-top:10px">🛍️ Klik link Shopee untuk masuk</button>
-      <button class="btn ghost" id="btnGateDone" style="width:100%;margin-top:10px">Sudah klik, buka akses saya</button>
-      <p class="small">Disclosure: link di atas adalah link affiliate admin. Klik dan pembelian lewat link itu bisa memberi komisi ke admin tanpa menambah harga buat kamu.</p>
+    <span class="badge">AISKILL</span>
+    <h1>Selamat datang lagi<span id="gateName"></span></h1>
+    <p>Akun kamu sudah masuk otomatis. Sekali klik langsung masuk studio.</p>
+    <div class="card" style="max-width:480px;margin:18px auto">
+      <button class="btn" id="btnGate" style="width:100%">Masuk ke studio</button>
+      <p class="small" style="margin-top:10px">Akun kamu tersimpan di perangkat ini, jadi tidak perlu login ulang.</p>
     </div>
   </div>
 </main>

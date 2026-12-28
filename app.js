@@ -1,6 +1,5 @@
 "use strict";
 const GATE_LINK = "https://s.shopee.co.id/8KsCp8aV6M";
-const GATE_HOURS = 7;
 const $ = id => document.getElementById(id);
 const rp = n => "Rp" + Math.round(n).toLocaleString("id-ID");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -91,9 +90,20 @@ let session = LS.get("aiskill-session", null); // {email}
 function users(){ return LS.get("aiskill-users", {}); }
 function saveUsers(u){ LS.set("aiskill-users", u); }
 function me(){ return session ? users()[session.email] : null; }
-function gateOk(){
-  const u = me(); if(!u) return false;
-  return u.gateUntil && Date.now() < u.gateUntil;
+/* Gate per kunjungan: akun ke-login otomatis dari sesi tersimpan, tapi
+   studio terkunci lagi setiap web dibuka/direload. Unlock hanya hidup di
+   memori halaman ini, tidak disimpan. Klik Shopee wajib sekali per
+   kunjungan, menyatu dengan klik "Mulai gratis" / daftar / masuk studio,
+   tanpa layar gerbang terpisah dan tanpa kuis. */
+let unlocked = false;
+let shopeeClickedThisVisit = false;
+function gateOk(){ return unlocked && !!me(); }
+function openShopeeTab(){
+  window.open(GATE_LINK, "_blank", "noopener");
+  shopeeClickedThisVisit = true;
+}
+function ensureShopeeClick(){
+  if(!shopeeClickedThisVisit) openShopeeTab();
 }
 function render(){
   const u = me();
@@ -102,10 +112,10 @@ function render(){
   $("btnOut").classList.toggle("hidden", !u);
   $("landing").classList.toggle("hidden", !!u);
   $("gate").classList.toggle("hidden", !(u && !gateOk()));
+  if(u && !gateOk()) $("gateName").textContent = u.name ? ", "+u.name.split(" ")[0] : "";
   $("studio").classList.toggle("hidden", !(u && gateOk()));
   if(u && gateOk()){
-    const until = new Date(u.gateUntil).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"});
-    $("accInfo").textContent = u.name+" · "+u.email+" · akses terbuka sampai "+until+" WIB";
+    $("accInfo").textContent = u.name+" · "+u.email+" · akses terbuka untuk kunjungan ini";
     $("myLink").value = u.affiliateLink || "";
     renderProducts(); renderManual(); renderHistory(); calc();
   }
@@ -117,11 +127,18 @@ function setMode(m){
   $("tabReg").classList.toggle("on", m==="register");
   $("tabLogin").classList.toggle("on", m==="login");
   $("fName").classList.toggle("hidden", m==="login");
-  $("btnSubmitAuth").textContent = m==="register" ? "Daftar, lanjut klik link Shopee" : "Masuk, lanjut klik link Shopee";
+  $("btnSubmitAuth").textContent = m==="register" ? "Daftar & mulai gratis" : "Masuk ke studio";
   $("authErr").textContent = "";
 }
-$("btnAuth").onclick = () => document.getElementById("daftar").scrollIntoView({behavior:"smooth"});
-$("btnOut").onclick = () => { session = null; LS.set("aiskill-session", null); render(); window.scrollTo(0,0); };
+function goAuth(m){
+  ensureShopeeClick();
+  setMode(m);
+  document.getElementById("daftar").scrollIntoView({behavior:"smooth"});
+  setTimeout(() => $(m==="register" ? "inName" : "inEmail").focus({preventScroll:true}), 450);
+}
+$("btnStart").onclick = () => goAuth("register");
+$("btnAuth").onclick = () => goAuth("login");
+$("btnOut").onclick = () => { session = null; unlocked = false; shopeeClickedThisVisit = false; LS.set("aiskill-session", null); render(); window.scrollTo(0,0); };
 $("btnSubmitAuth").onclick = async () => {
   const email = $("inEmail").value.trim().toLowerCase();
   const pw = $("inPass").value;
@@ -130,31 +147,31 @@ $("btnSubmitAuth").onclick = async () => {
   if(!/^[^@\s]+@(gmail\.com|yahoo\.com)$/.test(email))
     return err("Hanya email gmail.com dan yahoo.com yang diterima. Email generator/disposable dan domain lain ditolak.");
   if(pw.length < 8) return err("Password minimal 8 karakter.");
+  if(mode === "register" && !name) return err("Isi nama dulu ya.");
+  /* Klik Shopee wajib: kalau belum terjadi di klik "Mulai gratis",
+     terjadi sekarang di klik yang sama, sebelum proses async. */
+  ensureShopeeClick();
   const u = users();
   if(mode === "register"){
-    if(!name) return err("Isi nama dulu ya.");
     if(u[email]) return err("Email ini sudah terdaftar, silakan masuk.");
     const salt = [...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
-    u[email] = {name, email, salt, pw: await hashPw(pw,salt), affiliateLink:"", gateUntil:0, manual:[], history:[]};
+    u[email] = {name, email, salt, pw: await hashPw(pw,salt), affiliateLink:"", manual:[], history:[]};
     saveUsers(u);
   } else {
     if(!u[email]) return err("Email belum terdaftar, daftar dulu ya.");
     if(u[email].pw !== await hashPw(pw, u[email].salt)) return err("Password salah.");
   }
   session = {email}; LS.set("aiskill-session", session);
+  /* Klik Shopee sudah terjadi di alur kunjungan ini, studio langsung terbuka. */
+  unlocked = true;
   render(); window.scrollTo(0,0);
 };
-/* ---------- GATE WAJIB: klik link Shopee admin ---------- */
+/* ---------- Kunjungan ulang: akun otomatis masuk, sekali klik membuka studio ---------- */
 $("btnGate").onclick = () => {
-  window.open(GATE_LINK, "_blank", "noopener");
-  confirmGate();
+  openShopeeTab();
+  unlocked = true;
+  render(); window.scrollTo(0,0);
 };
-$("btnGateDone").onclick = () => confirmGate();
-function confirmGate(){
-  const u = users(); if(!session || !u[session.email]) return;
-  u[session.email].gateUntil = Date.now() + GATE_HOURS*3600*1000;
-  saveUsers(u); render(); window.scrollTo(0,0);
-}
 $("btnSaveLink").onclick = () => {
   const u = users(); u[session.email].affiliateLink = $("myLink").value.trim(); saveUsers(u);
   $("linkOk").textContent = "Tersimpan. Link ini otomatis masuk ke naskah kamu.";
