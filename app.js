@@ -291,14 +291,17 @@ function filtered(){
 function card(p){
   const c = CAT_COLOR[p.cat] || "#ee4d2d";
   return `<div class="card prod">
-    <div class="avatar" style="background:${c}">${esc(p.name[0])}</div>
-    <div class="meta">${esc(p.cat.toUpperCase())} · ${esc(p.platform.toUpperCase())}</div>
+    <div class="avatar" style="background:linear-gradient(135deg,${c},${c}bb)">${{Bayi:"🍼",Dapur:"🍳",Skincare:"✨",Fashion:"👗",Gadget:"🎧",Otomotif:"🛵"}[p.cat]||"🛍️"}</div>
+    <div class="meta">${esc(p.cat)} · ${esc(p.platform)}</div>
     <div class="pname">${esc(p.name)}</div>
-    <div class="komisi">${rp(p.kom.rp)}<span class="small"> /penjualan</span></div>
-    <div class="small">${esc(p.kom.label)}</div>
-    <div class="small">Harga snapshot <b>${rp(p.price)}</b> · ${p.sold.toLocaleString("id-ID")} terjual/ulasan · ★ ${p.rating}</div>
-    <div class="small">Sumber: ${esc(p.src)}. Cek harga terbaru sebelum posting.</div>
-    <div style="display:flex;gap:8px;margin-top:auto">
+    <div class="kombox">
+      <div class="komisi">${rp(p.kom.rp)}<span class="small"> /penjualan</span></div>
+      <div class="small">${esc(p.kom.label)}</div>
+    </div>
+    <div class="prow"><span>Harga snapshot</span><b>${rp(p.price)}</b></div>
+    <div class="prow"><span>Terjual/ulasan</span><b>${p.sold.toLocaleString("id-ID")} · ★ ${p.rating}</b></div>
+    <div class="psrc">Sumber: ${esc(p.src)}. Cek harga terbaru sebelum posting.</div>
+    <div class="pbtns">
       <button class="btn small ghost" data-break="${esc(p.name)}">Breakdown</button>
       <button class="btn small" data-script="${esc(p.name)}">Buat naskah</button>
     </div></div>`;
@@ -313,7 +316,7 @@ function renderProducts(){
   const bySold = [...all].sort((a,b)=>b.sold-a.sold)[0];
   $("highlights").innerHTML = [
     ["Komisi % terbesar", byPct], ["Komisi Rp terbesar/penjualan", byRp], ["Paling viral/terlaris", bySold]
-  ].map(([t,p])=>`<div class="card"><div class="meta">${t.toUpperCase()}</div>
+  ].map(([t,p])=>`<div class="card hl"><div class="meta">${t}</div>
     <div class="pname">${esc(p.name)}</div>
     <div class="komisi">${rp(p.kom.rp)}<span class="small"> · ${String(p.kom.pct).replace(".",",")}%${p.kom.est?" (estimasi)":""}</span></div>
     <div class="small">${p.sold.toLocaleString("id-ID")} terjual/ulasan · ${esc(p.platform)}</div></div>`).join("");
@@ -473,7 +476,7 @@ function renderManual(){
   $("manualList").innerHTML = (u.manual||[]).map((m,i)=>`<div class="card prod">
     <div class="pname">${esc(m.name)}</div>
     <div class="small">Harga ${rp(m.price)} · komisi ${m.pct}% · estimasi <b>${rp(m.price*m.pct/100)}/penjualan</b></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="pbtns" style="flex-wrap:wrap">
       <a class="btn small ghost" href="${esc(m.link)}" target="_blank" rel="noopener">Buka link saya</a>
       <button class="btn small" data-mscript="${i}">Buat naskah</button>
       <button class="btn small ghost" data-mdel="${i}">Hapus</button>
@@ -501,6 +504,7 @@ function calc(){
 $("ticker").innerHTML = ["🔥 Produk viral mingguan","💸 Breakdown komisi","✍️ Naskah unik tiap generate",
   "🚫 Bukan bank konten","🔗 Link affiliate sendiri","🎯 Taktik per platform"]
   .map(t=>`<span class="chip">${t}</span>`).join("");
-const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")));
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), {rootMargin:"0px 0px 12% 0px"});
 document.querySelectorAll(".rv").forEach(el => io.observe(el));
+setTimeout(() => document.querySelectorAll(".rv").forEach(el => el.classList.add("in")), 3000);
 render();
