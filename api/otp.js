@@ -59,7 +59,12 @@ module.exports = async (req, res) => {
                 "\nKalau kamu tidak merasa daftar, abaikan email ini."
         })
       });
-      if (!r.ok) return res.status(502).json({ error: "send_failed" });
+      if (!r.ok) {
+        const detail = await r.text().catch(() => "");
+        console.error("resend_send_failed", r.status, detail.slice(0, 500));
+        return res.status(502).json({ error: "send_failed",
+          resendStatus: r.status, resendDetail: detail.slice(0, 300) });
+      }
     }
     const out = { ok: true, token: sign(payload, secret), ttl: TTL_MS / 1000 };
     if (process.env.OTP_DEV_ECHO === "1") out.devCode = otp; // hanya untuk tes lokal
