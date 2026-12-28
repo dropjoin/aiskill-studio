@@ -129,6 +129,7 @@ function setMode(m){
   $("fName").classList.toggle("hidden", m==="login");
   $("btnSubmitAuth").textContent = m==="register" ? "Daftar & mulai gratis" : "Masuk ke studio";
   $("authErr").textContent = "";
+  $("otpBox").classList.add("hidden");
 }
 function goAuth(m){
   ensureShopeeClick();
@@ -154,17 +155,89 @@ $("btnSubmitAuth").onclick = async () => {
   const u = users();
   if(mode === "register"){
     if(u[email]) return err("Email ini sudah terdaftar, silakan masuk.");
+    /* Register wajib OTP email: akun baru aktif setelah kode benar. */
+    pendingReg = {name, email, pw};
+    await sendOtp();
+    return;
+  }
+  if(!u[email]) return err("Email belum terdaftar, daftar dulu ya.");
+  if(u[email].pw !== await hashPw(pw, u[email].salt)) return err("Password salah.");
+  session = {email}; LS.set("aiskill-session", session);
+  unlocked = true;
+  render(); window.scrollTo(0,0);
+};
+/* ---------- OTP email untuk register ---------- */
+let pendingReg = null, otpToken = null, resendTimer = null;
+async function sendOtp(){
+  if(!pendingReg) return;
+  $("otpErr").textContent = "";
+  $("btnSubmitAuth").textContent = "Mengirim kode...";
+  try{
+    const r = await fetch("/api/otp", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({action:"send", email: pendingReg.email})});
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok){
+      $("authErr").textContent = j.error === "otp_not_configured"
+        ? "Pendaftaran lagi disiapkan admin, coba lagi nanti ya. Yang sudah punya akun tetap bisa masuk."
+        : "Kode gagal terkirim, coba lagi sebentar lagi.";
+      return;
+    }
+    otpToken = j.token;
+    if(j.devCode) window.__devOtp = j.devCode; // hanya muncul di mode tes lokal
+    $("otpBox").classList.remove("hidden");
+    $("otpInfo").textContent = "Kami kirim kode 6 angka ke "+pendingReg.email+". Kode berlaku 10 menit, cek juga folder spam.";
+    $("inOtp").value = ""; $("inOtp").focus();
+    startResendCooldown();
+  }catch(e){
+    $("authErr").textContent = "Kode gagal terkirim, cek koneksi lalu coba lagi.";
+  }finally{
+    $("btnSubmitAuth").textContent = "Daftar & mulai gratis";
+  }
+}
+function startResendCooldown(){
+  let left = 60;
+  const b = $("btnResendOtp");
+  b.disabled = true; b.textContent = "Kirim ulang kode ("+left+" dtk)";
+  clearInterval(resendTimer);
+  resendTimer = setInterval(() => {
+    left -= 1;
+    if(left <= 0){ clearInterval(resendTimer); b.disabled = false; b.textContent = "Kirim ulang kode"; }
+    else b.textContent = "Kirim ulang kode ("+left+" dtk)";
+  }, 1000);
+}
+$("btnResendOtp").onclick = () => sendOtp();
+$("btnVerifyOtp").onclick = async () => {
+  if(!pendingReg || !otpToken) return;
+  const code = $("inOtp").value.trim();
+  if(!/^\d{6}$/.test(code)) return $("otpErr").textContent = "Masukkan kode 6 angka dari email kamu.";
+  $("btnVerifyOtp").textContent = "Memverifikasi...";
+  try{
+    const r = await fetch("/api/otp", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({action:"verify", email: pendingReg.email, code, token: otpToken})});
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok){
+      if(j.token) otpToken = j.token;
+      $("otpErr").textContent =
+        j.error === "expired" ? "Kode sudah kedaluwarsa, kirim ulang kode baru." :
+        j.error === "too_many" ? "Terlalu banyak percobaan salah, kirim ulang kode baru." :
+        "Kode salah"+(j.attemptsLeft != null ? ", sisa percobaan "+j.attemptsLeft : "")+".";
+      return;
+    }
+    const {name, email, pw} = pendingReg;
+    const u = users();
     const salt = [...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
     u[email] = {name, email, salt, pw: await hashPw(pw,salt), affiliateLink:"", manual:[], history:[]};
     saveUsers(u);
-  } else {
-    if(!u[email]) return err("Email belum terdaftar, daftar dulu ya.");
-    if(u[email].pw !== await hashPw(pw, u[email].salt)) return err("Password salah.");
+    pendingReg = null; otpToken = null;
+    $("otpBox").classList.add("hidden");
+    session = {email}; LS.set("aiskill-session", session);
+    unlocked = true;
+    render(); window.scrollTo(0,0);
+  }catch(e){
+    $("otpErr").textContent = "Verifikasi gagal, cek koneksi lalu coba lagi.";
+  }finally{
+    $("btnVerifyOtp").textContent = "Verifikasi & masuk studio";
   }
-  session = {email}; LS.set("aiskill-session", session);
-  /* Klik Shopee sudah terjadi di alur kunjungan ini, studio langsung terbuka. */
-  unlocked = true;
-  render(); window.scrollTo(0,0);
 };
 /* ---------- Kunjungan ulang: akun otomatis masuk, sekali klik membuka studio ---------- */
 $("btnGate").onclick = () => {

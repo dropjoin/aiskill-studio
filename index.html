@@ -133,6 +133,14 @@ pre{white-space:pre-wrap;background:var(--alt);border-radius:14px;padding:14px;f
       <div class="err" id="authErr"></div>
       <button class="btn" id="btnSubmitAuth" style="width:100%">Daftar &amp; mulai gratis</button>
       <p class="small">Sekali klik langsung masuk studio, tanpa kuis dan tanpa ribet.</p>
+      <div id="otpBox" class="hidden" style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
+        <label>Kode verifikasi 6 angka</label>
+        <p class="small" id="otpInfo">Kami kirim kode ke email kamu. Kode berlaku 10 menit.</p>
+        <input id="inOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="letter-spacing:.35em;font-size:20px;text-align:center">
+        <div class="err" id="otpErr"></div>
+        <button class="btn" id="btnVerifyOtp" style="width:100%">Verifikasi &amp; masuk studio</button>
+        <button class="btn ghost" id="btnResendOtp" style="width:100%;margin-top:8px" disabled>Kirim ulang kode</button>
+      </div>
     </div>
   </section>
 
