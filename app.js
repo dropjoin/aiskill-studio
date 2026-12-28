@@ -260,10 +260,40 @@ $("cats").onclick = e => {
   document.querySelectorAll("#cats .chip").forEach(x=>x.classList.toggle("on", x===b));
   renderProducts();
 };
-const SYN = {bayi:"popok bayi",pampers:"popok",jilbab:"jilbab hijab bergo",hijab:"jilbab hijab bergo",
-  pancing:"pancing joran reel senar kail umpan tegek",skincare:"skincare serum peeling wajah",
-  dapur:"dapur air fryer chopper panci rice cooker rak",gadget:"tws earbuds headset gadget",
-  earphone:"tws earbuds headset",motor:"motor helm holder cover lampu"};
+const FASHION="fashion dress kulot jeans jilbab hijab bergo pashmina setelan";
+const SYN = {bayi:"popok bayi",pampers:"popok",popok:"popok bayi",anak:"popok bayi",mainan:"popok bayi fashion",
+  ibu:"popok bayi fashion jilbab",mama:"popok bayi fashion jilbab",bunda:"popok bayi fashion jilbab",
+  jilbab:"jilbab hijab bergo pashmina",hijab:"jilbab hijab bergo pashmina",bergo:"bergo jilbab hijab",
+  baju:FASHION,pakaian:FASHION,kaos:FASHION,kemeja:FASHION,dress:FASHION,gamis:FASHION,rok:FASHION,
+  celana:FASHION,jeans:"jeans kulot fashion",kulot:"kulot fashion",setelan:"setelan kulot fashion",
+  wanita:FASHION,cewek:FASHION,perempuan:FASHION,sepatu:FASHION,sandal:FASHION,tas:FASHION,
+  jam:"gadget fashion",dompet:FASHION,fashion:FASHION,
+  pancing:"pancing joran reel senar kail umpan tegek",ikan:"pancing joran",joran:"joran pancing",
+  skincare:"skincare serum peeling wajah",wajah:"skincare serum peeling",kulit:"skincare serum peeling",
+  serum:"serum skincare",jerawat:"skincare acne spot",glowing:"skincare serum peeling",
+  dapur:"dapur air fryer chopper panci rice cooker rak",masak:"dapur air fryer panci rice cooker",
+  panci:"panci dapur",makan:"dapur air fryer rice cooker",
+  gadget:"tws earbuds headset gadget",hp:"gadget tws earbuds holder",handphone:"gadget tws earbuds holder",
+  laptop:"gadget tws earbuds",komputer:"gadget tws earbuds",elektronik:"gadget dapur tws air fryer",
+  earphone:"tws earbuds headset",headset:"tws earbuds",musik:"tws earbuds",
+  motor:"motor helm holder cover lampu",helm:"helm motor",otomotif:"motor helm holder pancing"};
+function expandTerms(raw){
+  const out = new Set();
+  raw.split(/\s+/).filter(Boolean).forEach(tok => {
+    out.add(tok);
+    if(SYN[tok]) SYN[tok].split(/\s+/).forEach(t => out.add(t));
+    else if(tok.length >= 3) Object.keys(SYN).forEach(k => {
+      if(k.startsWith(tok)) SYN[k].split(/\s+/).forEach(t => out.add(t));
+    });
+  });
+  return [...out];
+}
+function shopLink(p){
+  const kw = encodeURIComponent(p.name);
+  return p.platform === "TikTok Shop"
+    ? {url:"https://www.tiktok.com/search?q="+kw, label:"Lihat di TikTok"}
+    : {url:"https://shopee.co.id/search?keyword="+kw, label:"Lihat di Shopee"};
+}
 $("q").oninput = () => {
   if($("q").value.trim() && activeCat !== "Semua"){
     activeCat = "Semua";
@@ -275,7 +305,7 @@ $("sort").onchange = renderProducts; $("plat").onchange = renderProducts;
 
 function filtered(){
   const raw = $("q").value.trim().toLowerCase();
-  const terms = raw ? (SYN[raw] || raw).split(/\s+/) : [];
+  const terms = raw ? expandTerms(raw) : [];
   let list = PRODUCTS.map(p => ({...p, kom: commission(p)}));
   list = list.filter(p => p.kom.rp >= 500); // anti komisi receh
   if(activeCat !== "Semua") list = list.filter(p => p.cat === activeCat);
@@ -301,6 +331,7 @@ function card(p){
     <div class="prow"><span>Harga snapshot</span><b>${rp(p.price)}</b></div>
     <div class="prow"><span>Terjual/ulasan</span><b>${p.sold.toLocaleString("id-ID")} · ★ ${p.rating}</b></div>
     <div class="psrc">Sumber: ${esc(p.src)}. Cek harga terbaru sebelum posting.</div>
+    <a class="btn small teal" href="${shopLink(p).url}" target="_blank" rel="noopener" style="width:100%">🛍️ ${shopLink(p).label}</a>
     <div class="pbtns">
       <button class="btn small ghost" data-break="${esc(p.name)}">Breakdown</button>
       <button class="btn small" data-script="${esc(p.name)}">Buat naskah</button>
@@ -319,11 +350,25 @@ function renderProducts(){
   ].map(([t,p])=>`<div class="card hl"><div class="meta">${t}</div>
     <div class="pname">${esc(p.name)}</div>
     <div class="komisi">${rp(p.kom.rp)}<span class="small"> · ${String(p.kom.pct).replace(".",",")}%${p.kom.est?" (estimasi)":""}</span></div>
-    <div class="small">${p.sold.toLocaleString("id-ID")} terjual/ulasan · ${esc(p.platform)}</div></div>`).join("");
+    <div class="small">${p.sold.toLocaleString("id-ID")} terjual/ulasan · ${esc(p.platform)}</div>
+    <a class="btn small teal" href="${shopLink(p).url}" target="_blank" rel="noopener" style="margin-top:auto">🛍️ ${shopLink(p).label}</a></div>`).join("");
+  /* saat mencari, highlight disembunyikan biar hasil langsung kelihatan */
+  $("highlights").classList.toggle("hidden", !!$("q").value.trim());
   $("products").innerHTML = list.map(card).join("");
-  $("emptyMsg").textContent = list.length ? "" :
-    "Tidak ada produk rekomendasi untuk kata kunci itu di snapshot saat ini (produk komisi di bawah Rp500 memang tidak kami rekomendasikan). Coba: bayi, pancing, jilbab, skincare, dapur, gadget.";
+  if(list.length){ $("emptyMsg").innerHTML = ""; }
+  else{
+    const q = $("q").value.trim();
+    $("emptyMsg").innerHTML = `Belum ada produk rekomendasi untuk “${esc(q)}” di data saat ini. ` +
+      `Produk dengan estimasi komisi di bawah Rp500 memang tidak kami rekomendasikan. ` +
+      `Coba kata yang lebih umum, misalnya: ` +
+      ["baju","bayi","pancing","jilbab","skincare","dapur","gadget","motor"].map(w =>
+        `<button class="chip" data-q="${w}" style="margin:2px">${w}</button>`).join("");
+  }
 }
+$("emptyMsg").onclick = e => {
+  const b = e.target.closest("[data-q]"); if(!b) return;
+  $("q").value = b.dataset.q; $("q").dispatchEvent(new Event("input"));
+};
 $("products").onclick = e => {
   const b = e.target.closest("[data-break],[data-script]"); if(!b) return;
   const p = PRODUCTS.find(x => x.name === (b.dataset.break || b.dataset.script)); if(!p) return;
