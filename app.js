@@ -13,7 +13,7 @@ const PRODUCTS = [
  {name:"MS GLOW Paket Skincare",cat:"Skincare",platform:"Shopee",price:263000,sold:951000,rating:4.9,pct:null,src:"CekDeal, snapshot Des 2026"},
  {name:"The Originote Hyalu-C Serum",cat:"Skincare",platform:"Shopee",price:38000,sold:747000,rating:4.9,pct:null,src:"CekDeal, snapshot Des 2026"},
  {name:"Glad2Glow Bundle 7in1 Skincare",cat:"Skincare",platform:"Shopee",price:184900,sold:721000,rating:4.9,pct:null,src:"CekDeal, snapshot Des 2026"},
- {name:"YOU AcnePlus Spot Care",cat:"Skincare",platform:"Shopee",price:45396,sold:623000,rating:4.8,pct:null,src:"CekDeal, snapshot Des 2026"},
+ {name:"YOU AcnePlus Spot Care",cat:"Skincare",platform:"Shopee",price:45396,sold:623000,rating:4.9,pct:null,src:"CekDeal, katalog Shopee 22 Des 2026"},
  {name:"ELFORMULA Bundle 2in1 Peeling + CeraHydro Barrier",cat:"Skincare",platform:"Shopee",price:189000,sold:95600,rating:4.91,pct:null,src:"LarisID, snapshot 7 Des 2026"},
  // Bayi
  {name:"Sweety Silver Pants Cloud Soft Popok Bayi",cat:"Bayi",platform:"Shopee",price:29999,sold:402934,rating:4.88,pct:null,src:"LarisID, snapshot 7 Des 2026 (ulasan)"},
@@ -237,6 +237,13 @@ const PRODUCTS = [
 {name:"Interlac Drops 5 ml Vitamin Probiotik Halodoc",cat:"Bayi",platform:"TikTok Shop",price:348837,sold:43,rating:5.0,pct:6,kw:"probiotik bayi tetes pencernaan anak vitamin drops kolik diare kesehatan",src:"TokConnect 17-23 Des 2026, rating TikTok Shop ID"},
 {name:"HOOUM 2 in 1 Seasoning Jar Tempat Bumbu Kaca 300ml",cat:"Dapur",platform:"TikTok Shop",price:36154,sold:39,rating:4.9,pct:10,kw:"tempat bumbu kaca toples bumbu dapur kedap udara wadah garam gula peralatan masak",src:"TokConnect 17-23 Des 2026, rating TikTok Shop ID"},
 {name:"KiiP SC18 Car Charger 4 in 1 Super Fast Charging PD 117W",cat:"Otomotif",platform:"TikTok Shop",price:330781,sold:64,rating:5.0,pct:7,kw:"car charger mobil fast charging kabel retractable cas hp mobil aksesoris mobil otomotif",src:"TokConnect 17-23 Des 2026, rating TikTok Shop ID"},
+ // Refresh 29 Des 2026: CekDeal katalog Shopee 22 Des 2026 + TokConnect 30 hari s.d. 23 Des 2026 (rating dicek dari listing publik produk yang sama)
+{name:"SKINTIFIC Peptide Brightening Lip Serum",cat:"Skincare",platform:"Shopee",price:87000,sold:434000,rating:4.9,pct:null,kw:"lip serum bibir cerah glossy lembap plump peptide perawatan bibir skincare makeup official skintific",src:"CekDeal, katalog Shopee 22 Des 2026"},
+{name:"Glad2Glow 2pcs Skincare Paket Moisturizer + Serum",cat:"Skincare",platform:"Shopee",price:68300,sold:428000,rating:4.9,pct:null,kw:"paket skincare moisturizer serum pelembab wajah cerah glowing glad2glow perawatan kulit wanita official",src:"CekDeal, katalog Shopee 22 Des 2026"},
+{name:"Wardah Crystal Secret All Series",cat:"Skincare",platform:"Shopee",price:37620,sold:410000,rating:4.9,pct:null,kw:"serum wajah flek hitam bekas jerawat crystal secret wardah mencerahkan glowing skincare official",src:"CekDeal, katalog Shopee 22 Des 2026"},
+{name:"Oz- Exclusive Live Fitrop Mukena Silk Jaguar Ameera Silk",cat:"Fashion",platform:"TikTok Shop",price:599617,sold:29252,rating:4.8,pct:7,kw:"mukena silk jaguar ameera renda bordir mewah alat sholat wanita adem jumbo ibadah fashion muslim premium",src:"TokConnect 30 hari s.d. 23 Des 2026 (estimasi unit), rating 4,8 listing Tokopedia produk sama dicek 29 Des 2026"},
+{name:"HB Dosting Kuadrat 250 ml - AA Bericos GSH Body Lotion",cat:"Skincare",platform:"TikTok Shop",price:185180,sold:38000,rating:4.9,pct:10,kw:"body lotion pemutih badan dosting kuadrat daviena handbody pencerah kulit glowing perawatan tubuh wanita",src:"TokConnect 30 hari s.d. 23 Des 2026 (estimasi unit), rating 4,9 katalog Shopee dibaca 22 Des 2026"},
+{name:"MOSSÈRU Cleanser Gel to Cream with Brightening Beads",cat:"Skincare",platform:"TikTok Shop",price:144905,sold:58000,rating:4.9,pct:1,kw:"cleanser facial wash sabun cuci muka gel brightening beads mencerahkan pembersih wajah skincare mosseru official",src:"TokConnect 30 hari s.d. 23 Des 2026 (estimasi unit), rating 4,9 listing Shopee Mossèru Official Store dicek 29 Des 2026"},
 ];
 const CAT_COLOR = {Skincare:"#e84393",Bayi:"#f59e0b",Fashion:"#7c4dff",Dapur:"#e67e22",Gadget:"#0e7c86",Otomotif:"#334155",Makanan:"#d97706","Rumah Tangga":"#0891b2",Kesehatan:"#16a34a",Mainan:"#db2777"};
 const TIKTOK_RANGE = {Skincare:[6,14],Bayi:[6,14],Dapur:[6,14],Fashion:[6,13],Gadget:[1,14],Otomotif:[1,14],Makanan:[1,14],"Rumah Tangga":[5,14],Kesehatan:[5,20],Mainan:[5,14]};
