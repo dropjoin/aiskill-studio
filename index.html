@@ -114,6 +114,7 @@ pre{white-space:pre-wrap;background:var(--alt);border-radius:14px;padding:14px;f
       <div class="card"><div class="feat">🔥</div><h3>Produk terlaris nyata</h3><p class="small">Snapshot produk Shopee &amp; TikTok Shop Indonesia per kategori: Bayi, Dapur, Skincare, Fashion, Gadget, Otomotif. Harga dan jumlah terjual dari data publik, dilabeli sumbernya.</p></div>
       <div class="card"><div class="feat">💸</div><h3>Komisi per penjualan</h3><p class="small">Tiap produk tampil persen + rupiah per penjualan. Produk komisi receh di bawah Rp500 tidak direkomendasikan. Komisi XTRA Shopee tidak publik, jadi kami tampilkan komisi dasar resmi dan arahkan cek angka pastinya.</p></div>
       <div class="card"><div class="feat">✍️</div><h3>Naskah unik, bukan bank konten</h3><p class="small">Hook, naskah per detik, caption, hashtag, dan shot list dibuat khusus untuk produk, platform, dan gaya bicaramu. Dua kreator tidak dapat naskah yang sama.</p></div>
+      <div class="card"><div class="feat">🎬</div><h3>Cerita full part + video all-in-one</h3><p class="small">Generate cerita sekali klik langsung semua part sampai tamat, render video vertikal 9:16 langsung dari web, download, lalu posting dari akun kamu sendiri.</p></div>
     </div>
   </section>
 
@@ -203,6 +204,7 @@ pre{white-space:pre-wrap;background:var(--alt);border-radius:14px;padding:14px;f
     <div class="tabs" id="tabs">
       <button class="chip on" data-tab="produk">🔥 Produk viral</button>
       <button class="chip" data-tab="generator">✍️ Generator naskah</button>
+      <button class="chip" data-tab="video">🎬 Cerita &amp; Video</button>
       <button class="chip" data-tab="saya">🎒 Produk saya</button>
       <button class="chip" data-tab="taktik">🎯 Taktik platform</button>
       <button class="chip" data-tab="kalkulator">🧮 Kalkulator</button>
@@ -255,6 +257,42 @@ pre{white-space:pre-wrap;background:var(--alt);border-radius:14px;padding:14px;f
       </div>
       <h3>Riwayat naskah saya</h3>
       <div id="history"></div>
+    </section>
+
+    <section id="tab-video" class="hidden" style="padding-top:0">
+      <h2>Cerita full part &amp; video all-in-one</h2>
+      <p class="sub">Sekali generate, semua part cerita jadi sampai tamat. Lanjut render videonya langsung di sini, download, lalu posting dari akun kamu sendiri.</p>
+      <div class="card">
+        <h3>1. Generate cerita semua part</h3>
+        <label>Judul / tema cerita</label><input id="sTitle" placeholder="cth: Ibu penjual kopi yang diremehkan tetangga">
+        <div class="grid g2">
+          <div><label>Genre</label><select id="sGenre"><option>Drama rumah tangga</option><option>Horor</option><option>Komedi</option><option>Motivasi perjuangan</option><option>Romantis</option><option>Misteri</option><option>Keluarga</option><option>Jualan storytelling</option></select></div>
+          <div><label>Jumlah part (full sampai tamat)</label><select id="sParts"><option>3</option><option selected>5</option><option>7</option><option>10</option></select></div>
+          <div><label>Durasi per part</label><select id="sDur"><option value="30">30 detik</option><option value="45" selected>45 detik</option><option value="60">60 detik</option></select></div>
+          <div><label>Platform</label><select id="sPlat"><option>TikTok</option><option>Shopee Video</option><option>Facebook</option><option>Instagram Reels</option><option>YouTube Shorts</option></select></div>
+        </div>
+        <label>Produk sisipan (opsional, masuk alami di tengah cerita)</label><input id="sProduct" placeholder="cth: ELFORMULA Intensive Peeling Solution">
+        <button class="btn" id="btnStory" style="width:100%">Generate semua part sekaligus</button>
+        <div class="err" id="storyErr"></div>
+        <div id="storyOut"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>2. Buat video langsung dari web</h3>
+        <p class="small">Pilih part, render video vertikal 9:16 di browser kamu, lalu download. Postingnya dari akun kamu sendiri ya, biar aman dan komisinya masuk ke kamu.</p>
+        <label>Part yang mau dijadikan video</label><select id="vPart"><option value="">Generate cerita dulu di atas</option></select>
+        <button class="btn teal" id="btnRender" style="width:100%">Render video 9:16 part ini</button>
+        <div class="small" id="renderProg" style="margin-top:8px"></div>
+        <video id="videoPreview" class="hidden" controls playsinline style="width:100%;max-width:360px;aspect-ratio:9/16;background:#000;border-radius:16px;margin:12px auto;display:block"></video>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn small hidden" id="btnDownloadVideo" download="aiskill-video.webm">⬇️ Download video</a>
+          <button class="btn small ghost" id="btnCopyCaption">Salin caption part ini</button>
+        </div>
+        <label style="margin-top:12px">Caption siap posting (bisa diedit)</label>
+        <textarea id="vCaption" rows="4" placeholder="Caption part terpilih muncul di sini setelah generate cerita"></textarea>
+        <p class="small">Sudah download? Posting dari akun TikTok / Shopee / Facebook / Instagram / YouTube kamu sendiri, tempel captionnya, tautkan produk affiliate kamu. Selesai.</p>
+      </div>
+      <h3>Riwayat cerita saya</h3>
+      <div id="storyHistory"></div>
     </section>
 
     <section id="tab-saya" class="hidden" style="padding-top:0">

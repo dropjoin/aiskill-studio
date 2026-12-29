@@ -299,7 +299,7 @@ function render(){
   if(u && gateOk()){
     $("accInfo").textContent = u.name+" · "+u.email+" · akses terbuka untuk kunjungan ini";
     $("myLink").value = u.affiliateLink || "";
-    renderProducts(); renderManual(); renderHistory(); calc();
+    renderProducts(); renderManual(); renderHistory(); renderStoryHistory(); calc();
   }
 }
 $("tabReg").onclick = () => setMode("register");
@@ -593,7 +593,7 @@ $("modal").onclick = e => { if(e.target === $("modal")) $("modal").classList.add
 /* ---------- tabs ---------- */
 function switchTab(t){
   document.querySelectorAll("#tabs .chip").forEach(x=>x.classList.toggle("on", x.dataset.tab===t));
-  ["produk","generator","saya","taktik","kalkulator"].forEach(x =>
+  ["produk","generator","video","saya","taktik","kalkulator"].forEach(x =>
     $("tab-"+x).classList.toggle("hidden", x!==t));
 }
 $("tabs").onclick = e => { const b = e.target.closest("[data-tab]"); if(b) switchTab(b.dataset.tab); };
@@ -731,6 +731,211 @@ function calc(){
     `Estimasi/hari ${rp(per*sales)} · estimasi/30 hari ${rp(per*sales*30)}`;
 }
 ["cPrice","cPct","cClick","cConv"].forEach(id => $(id).oninput = calc);
+
+/* ---------- cerita full part + video all-in-one ---------- */
+let currentStory = null;
+const STORY_ARC = [
+  {label:"Pembuka", beat:"masalah pertama muncul dan langsung bikin penonton penasaran"},
+  {label:"Konflik naik", beat:"keadaan makin sulit, pilihan tokoh makin sempit"},
+  {label:"Titik balik", beat:"tokoh menemukan petunjuk atau keberanian yang mengubah arah cerita"},
+  {label:"Ujian terbesar", beat:"tokoh hampir menyerah, tapi satu keputusan kecil menyelamatkan semuanya"},
+  {label:"Klimaks", beat:"kebenaran terbuka dan tokoh membuktikan dirinya"},
+  {label:"Penutup", beat:"cerita selesai dengan pelajaran yang nempel di hati penonton"}
+];
+const GENRE_FLAVOR = {
+  "Drama rumah tangga":{setting:"di rumah sederhana yang tiap hari penuh drama kecil",mood:"hangat, dekat, bikin ibu-ibu ikut komentar",visual:"Indonesian family home, warm natural light, emotional close-up, vertical 9:16"},
+  "Horor":{setting:"di tempat yang kelihatannya biasa, tapi ada yang tidak beres sejak malam pertama",mood:"pelan, sunyi, bikin merinding tanpa jumpscare murahan",visual:"dark Indonesian house at night, single lamp, slow camera push-in, vertical 9:16"},
+  "Komedi":{setting:"di lingkungan yang warganya punya tingkah di luar dugaan",mood:"ringan, receh tapi rapi, punchline di tiap part",visual:"bright Indonesian neighborhood, expressive funny faces, fast cuts, vertical 9:16"},
+  "Motivasi perjuangan":{setting:"dari titik paling bawah, saat semua orang meremehkan",mood:"jujur, tidak lebay, bikin penonton ikut semangat",visual:"Indonesian small business owner working hard, golden hour, vertical 9:16"},
+  "Romantis":{setting:"dari pertemuan kecil yang awalnya cuma kebetulan",mood:"manis, pelan, bikin senyum-senyum sendiri",visual:"soft romantic Indonesian street cafe, warm bokeh, vertical 9:16"},
+  "Misteri":{setting:"dengan satu kejadian aneh yang tidak bisa dijelaskan siapa pun",mood:"penuh petunjuk kecil, penonton diajak menebak",visual:"moody Indonesian alley, clues in close-up, suspenseful lighting, vertical 9:16"},
+  "Keluarga":{setting:"di tengah keluarga yang lagi belajar saling memahami",mood:"hangat, aman ditonton bareng anak dan orang tua",visual:"happy Indonesian family at home, bright daylight, vertical 9:16"},
+  "Jualan storytelling":{setting:"dari masalah harian yang dialami banyak orang",mood:"cerita dulu, produk masuk alami, tidak hard selling",visual:"real daily life problem then product in use, natural light, vertical 9:16"}
+};
+function storyPartText(story, part){
+  return `PART ${part.n}/${story.parts.length} — ${part.title}\nHook: ${part.hook}\n\n` +
+    part.seg.map(s=>`[${s[0]}-${s[1]} dtk] ${s[2]}\n  Prompt visual: ${s[3]}`).join("\n") +
+    `\n\n${part.n < story.parts.length ? "Cliffhanger: "+part.cliff : "Ending: "+part.cliff}` +
+    `\n\nCaption: ${part.caption}\n${part.tags.join(" ")}`;
+}
+function generateStory(p){
+  const seedStr = p.email+"|"+p.title+"|"+p.genre+"|"+Date.now()+"|"+Math.random();
+  let seed = 0; for(const ch of seedStr) seed = (seed*31 + ch.charCodeAt(0)) >>> 0;
+  const r = rng(seed);
+  const fl = GENRE_FLAVOR[p.genre] || GENRE_FLAVOR["Drama rumah tangga"];
+  const names = ["Rina","Budi","Sari","Andi","Dewi","Rudi","Maya","Joko"];
+  const hero = pick(r, names);
+  const d = p.dur;
+  const parts = [];
+  for(let i=0;i<p.count;i++){
+    const arc = p.count===1 ? STORY_ARC[5]
+      : i===0 ? STORY_ARC[0]
+      : i===p.count-1 ? STORY_ARC[5]
+      : i===p.count-2 ? STORY_ARC[4]
+      : STORY_ARC[1 + (i % 3)];
+    const last = i===p.count-1;
+    const productLine = p.product && i>0 && i<p.count-1
+      ? ` Di tengah jalan, ${hero} terbantu ${p.product}, dipakai apa adanya tanpa drama iklan.` : "";
+    const hook = i===0
+      ? `${p.title}. Ini bukan cerita biasa, tonton sampai part terakhir.`
+      : last ? `Part terakhir. Akhir cerita ${p.title} akhirnya kebuka.`
+      : `Part ${i+1}. Kemarin berhenti di bagian paling nyesek, lanjutannya lebih gila.`;
+    const seg = [
+      [0, Math.max(3,Math.round(d*0.12)), hook, fl.visual+", big hook text on screen, character looks at camera"],
+      [Math.max(3,Math.round(d*0.12)), Math.round(d*0.45),
+        `Cerita ini ${fl.setting}. Di part ini, ${arc.beat}. ${hero} harus memilih, dan pilihannya tidak gampang.${productLine}`,
+        fl.visual+", medium shot, show the daily problem clearly"],
+      [Math.round(d*0.45), Math.round(d*0.8),
+        last ? `Satu per satu masalahnya selesai. ${hero} membuktikan omongan orang bukan penentu hidupnya.`
+             : `Baru mau lega, muncul masalah baru yang lebih besar. ${hero} diam sebentar, lalu ambil keputusan yang tidak diduga siapa pun.`,
+        fl.visual+", close-up emotion, detail shot, slow zoom"],
+      [Math.round(d*0.8), d,
+        last ? `Tamat. Pelajarannya sederhana: jangan berhenti di part paling sulit dalam hidupmu. Follow buat cerita berikutnya.`
+             : `Dan tepat saat itu, sesuatu terjadi yang mengubah semuanya. Lanjut part ${i+2}, jangan sampai ketinggalan.`,
+        fl.visual+", cliffhanger freeze frame, text: "+(last?"TAMAT":"LANJUT PART "+(i+2))]
+    ];
+    const tags = ["#cerita","#part"+(i+1),"#"+p.genre.toLowerCase().replace(/[^a-z0-9]+/g,""),"#fyp","#storytelling"];
+    parts.push({n:i+1, title:arc.label, hook, seg,
+      cliff: last ? "cerita selesai tuntas, penonton diajak follow untuk cerita baru."
+                  : `penonton dibuat menunggu part ${i+2} dengan satu pertanyaan belum terjawab.`,
+      caption:`${p.title} — Part ${i+1}/${p.count}${last?" (TAMAT)":""}. ${last?"Akhirnya selesai, terima kasih sudah mengikuti sampai akhir.":"Lanjut part berikutnya ya, jangan lupa follow biar tidak ketinggalan."}`,
+      tags});
+  }
+  return {title:p.title, genre:p.genre, platform:p.platform, dur:d, parts, at:Date.now()};
+}
+function renderStory(story){
+  currentStory = story;
+  const allText = story.title+"\n"+story.genre+" · "+story.parts.length+" part · "+story.platform+"\n\n"+
+    story.parts.map(part=>storyPartText(story,part)).join("\n\n---\n\n");
+  $("storyOut").innerHTML =
+    `<p class="small" style="margin-top:12px">✅ ${story.parts.length} part jadi semua sampai tamat, khusus buat kamu. Salin per part atau download semuanya.</p>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+       <button class="btn small teal" id="btnCopyAllStory">Salin semua part</button>
+       <button class="btn small ghost" id="btnDownloadStory">⬇️ Download .txt semua part</button>
+     </div>` +
+    story.parts.map((part,i)=>`<details ${i===0?"open":""}><summary>Part ${part.n}/${story.parts.length} — ${esc(part.title)}</summary>
+      <pre>${esc(storyPartText(story,part))}</pre>
+      <button class="btn small ghost" data-copypart="${i}">Salin part ${part.n}</button></details>`).join("");
+  $("btnCopyAllStory").onclick = () => navigator.clipboard.writeText(allText);
+  $("btnDownloadStory").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([allText],{type:"text/plain"}));
+    a.download = story.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,50)+"-full-part.txt";
+    a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  };
+  $("storyOut").querySelectorAll("[data-copypart]").forEach(b =>
+    b.onclick = () => navigator.clipboard.writeText(storyPartText(story, story.parts[Number(b.dataset.copypart)])));
+  $("vPart").innerHTML = story.parts.map((part,i)=>
+    `<option value="${i}">Part ${part.n}/${story.parts.length} — ${esc(part.title)}</option>`).join("");
+  syncCaption();
+}
+function syncCaption(){
+  if(!currentStory) return;
+  const part = currentStory.parts[Number($("vPart").value)||0];
+  if(part) $("vCaption").value = part.caption+"\n"+part.tags.join(" ");
+}
+$("vPart").onchange = syncCaption;
+$("btnCopyCaption").onclick = () => navigator.clipboard.writeText($("vCaption").value);
+$("btnStory").onclick = () => {
+  const title = $("sTitle").value.trim();
+  if(!title) return $("storyErr").textContent = "Isi judul / tema cerita dulu ya.";
+  $("storyErr").textContent = "";
+  const u = me();
+  const story = generateStory({title, genre:$("sGenre").value, count:Number($("sParts").value),
+    dur:Number($("sDur").value), platform:$("sPlat").value,
+    product:$("sProduct").value.trim(), email:u ? u.email : ""});
+  renderStory(story);
+  if(u && session){
+    const users2 = users();
+    users2[session.email].stories = [{title:story.title, genre:story.genre,
+      count:story.parts.length, at:story.at, story},
+      ...(users2[session.email].stories||[])].slice(0,10);
+    saveUsers(users2); renderStoryHistory();
+  }
+};
+function renderStoryHistory(){
+  const u = me(); if(!u || !$("storyHistory")) return;
+  $("storyHistory").innerHTML = (u.stories||[]).map((h,i)=>`<div class="card" style="margin-bottom:10px">
+    <div class="meta">${esc(h.genre.toUpperCase())} · ${h.count} PART · ${new Date(h.at).toLocaleString("id-ID")}</div>
+    <div class="pname">${esc(h.title)}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn small" data-openstory="${i}">Buka lagi</button>
+      <button class="btn small ghost" data-delstory="${i}">Hapus</button>
+    </div></div>`).join("") || '<p class="small">Belum ada cerita. Generate pertamamu di atas.</p>';
+}
+$("storyHistory").onclick = e => {
+  const open = e.target.closest("[data-openstory]"), del = e.target.closest("[data-delstory]");
+  const u = users(); if(!session) return;
+  if(open){ renderStory(u[session.email].stories[Number(open.dataset.openstory)].story);
+    window.scrollTo({top:$("tab-video").offsetTop, behavior:"smooth"}); }
+  if(del){ u[session.email].stories.splice(Number(del.dataset.delstory),1);
+    saveUsers(u); renderStoryHistory(); }
+};
+/* render video 9:16 langsung di browser */
+function wrapText(ctx, text, maxWidth){
+  const words = String(text).split(/\s+/), lines = []; let line = "";
+  for(const w of words){
+    const test = line ? line+" "+w : w;
+    if(ctx.measureText(test).width > maxWidth && line){ lines.push(line); line = w; }
+    else line = test;
+  }
+  if(line) lines.push(line);
+  return lines.slice(0,9);
+}
+$("btnRender").onclick = async () => {
+  if(!currentStory) return $("renderProg").textContent = "Generate cerita dulu di atas ya.";
+  if(typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream)
+    return $("renderProg").textContent = "Browser ini belum mendukung render video. Coba Chrome di HP/PC, atau pakai prompt visual per part di generator AI favoritmu.";
+  const part = currentStory.parts[Number($("vPart").value)||0];
+  const btn = $("btnRender"); btn.disabled = true;
+  const canvas = document.createElement("canvas"); canvas.width = 720; canvas.height = 1280;
+  const ctx = canvas.getContext("2d");
+  const stream = canvas.captureStream(30);
+  const mime = ["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"]
+    .find(m => MediaRecorder.isTypeSupported(m)) || "";
+  const rec = new MediaRecorder(stream, mime ? {mimeType:mime, videoBitsPerSecond:5000000} : undefined);
+  const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const done = new Promise(res => rec.onstop = res);
+  const scenes = part.seg.map(s => s[2]);
+  const perScene = 3500, total = scenes.length * perScene;
+  const palettes = [["#241612","#ee4d2d"],["#102a43","#0e7c86"],["#2d1b4e","#e84393"],["#123524","#f7b731"]];
+  rec.start(200);
+  const t0 = performance.now();
+  await new Promise(resolve => {
+    const draw = now => {
+      const t = now - t0, idx = Math.min(scenes.length-1, Math.floor(t/perScene));
+      const pal = palettes[idx % palettes.length];
+      const grad = ctx.createLinearGradient(0,0,0,1280);
+      grad.addColorStop(0,pal[0]); grad.addColorStop(1,pal[1]);
+      ctx.fillStyle = grad; ctx.fillRect(0,0,720,1280);
+      ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.textAlign = "center";
+      ctx.font = "800 34px system-ui, sans-serif";
+      wrapText(ctx, currentStory.title, 620).slice(0,3)
+        .forEach((ln,i)=>ctx.fillText(ln, 360, 130+i*42));
+      ctx.font = "800 30px system-ui, sans-serif"; ctx.fillStyle = "#ffd93d";
+      ctx.fillText("PART "+part.n+" / "+currentStory.parts.length, 360, 300);
+      ctx.fillStyle = "#ffffff"; ctx.font = "700 44px system-ui, sans-serif";
+      const lines = wrapText(ctx, scenes[idx], 600);
+      lines.forEach((ln,i)=>ctx.fillText(ln, 360, 520+i*58));
+      ctx.font = "600 26px system-ui, sans-serif"; ctx.fillStyle = "rgba(255,255,255,.85)";
+      ctx.fillText("Aiskill Affiliate Studio", 360, 1210);
+      ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(40,1240,640,10);
+      ctx.fillStyle = "#ffd93d"; ctx.fillRect(40,1240,640*Math.min(1,t/total),10);
+      $("renderProg").textContent = "Merender part "+part.n+"... "+Math.min(100,Math.round(t/total*100))+"%";
+      if(t < total) requestAnimationFrame(draw); else resolve();
+    };
+    requestAnimationFrame(draw);
+  });
+  rec.stop(); await done;
+  const blob = new Blob(chunks, {type:"video/webm"});
+  const url = URL.createObjectURL(blob);
+  const vid = $("videoPreview"); vid.src = url; vid.classList.remove("hidden");
+  const dl = $("btnDownloadVideo");
+  dl.href = url; dl.classList.remove("hidden");
+  dl.download = "aiskill-"+currentStory.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,40)+"-part"+part.n+".webm";
+  $("renderProg").textContent = "✅ Video part "+part.n+" jadi. Download lalu posting dari akun kamu sendiri, captionnya sudah siap di bawah.";
+  btn.disabled = false;
+};
 
 /* ticker + reveal */
 $("ticker").innerHTML = ["🔥 Produk viral mingguan","💸 Breakdown komisi","✍️ Naskah unik tiap generate",
