@@ -42,29 +42,41 @@ module.exports = async (req, res) => {
   if (!secret) return res.status(503).json({ error: "otp_not_configured" });
 
   if (action === "send") {
-    if (!apiKey && process.env.OTP_DEV_ECHO !== "1")
+    if (!apiKey && !process.env.BREVO_API_KEY && process.env.OTP_DEV_ECHO !== "1")
       return res.status(503).json({ error: "otp_not_configured" });
     const otp = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
     const payload = { email: em, h: codeHash(em, otp, secret),
                       exp: Date.now() + TTL_MS, attempts: 0 };
+    const subject = otp + " adalah kode verifikasi Aiskill kamu";
+    const text = "Kode verifikasi Aiskill Affiliate Studio kamu: " + otp +
+          "\nKode berlaku 10 menit. Jangan bagikan kode ini ke siapa pun." +
+          "\nKalau kamu tidak merasa daftar, abaikan email ini.";
+    let sent = false;
     if (apiKey) {
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from, to: [em],
-          subject: otp + " adalah kode verifikasi Aiskill kamu",
-          text: "Kode verifikasi Aiskill Affiliate Studio kamu: " + otp +
-                "\nKode berlaku 10 menit. Jangan bagikan kode ini ke siapa pun." +
-                "\nKalau kamu tidak merasa daftar, abaikan email ini."
-        })
-      });
-      if (!r.ok) {
-        const detail = await r.text().catch(() => "");
-        console.error("resend_send_failed", r.status, detail.slice(0, 500));
-        return res.status(502).json({ error: "send_failed" });
-      }
+        body: JSON.stringify({ from, to: [em], subject, text })
+      }).catch(() => null);
+      if (r && r.ok) sent = true;
+      else console.error("resend_send_failed", r && r.status);
     }
+    // Cadangan: Brevo (free 300/hari) kalau Resend habis kuota/gagal.
+    // Env: BREVO_API_KEY, BREVO_FROM_EMAIL (sender terverifikasi di Brevo).
+    if (!sent && process.env.BREVO_API_KEY) {
+      const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": process.env.BREVO_API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sender: { name: "Aiskill", email: process.env.BREVO_FROM_EMAIL || "otp@aiskill.biz.id" },
+          to: [{ email: em }], subject, textContent: text
+        })
+      }).catch(() => null);
+      if (r && r.ok) sent = true;
+      else console.error("brevo_send_failed", r && r.status);
+    }
+    if (!sent && (apiKey || process.env.BREVO_API_KEY))
+      return res.status(502).json({ error: "send_failed" });
     const out = { ok: true, token: sign(payload, secret), ttl: TTL_MS / 1000 };
     if (process.env.OTP_DEV_ECHO === "1") out.devCode = otp; // hanya untuk tes lokal
     return res.status(200).json(out);
