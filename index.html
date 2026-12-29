@@ -290,6 +290,15 @@ pre{white-space:pre-wrap;background:var(--alt);border-radius:14px;padding:14px;f
           <button class="btn small hidden" id="btnRecCam">⏺️ Mulai rekam UGC part ini</button>
         </div>
         <div class="small" id="camProg" style="margin-top:8px"></div>
+        <h3 style="margin-top:18px">3. Video UGC AI pakai API key kamu sendiri</h3>
+        <p class="small">Mau video AI orang asli gaya UGC? Pakai API key fal.ai milik kamu sendiri, model Kling, biaya dari saldo fal kamu (sekitar $0,35 per video 5 detik). Key hanya diteruskan ke fal.ai, tidak disimpan di server kami, dan tersimpan di browser perangkat kamu saja. Belum punya key? Buat akun di <a href="https://fal.ai/models/fal-ai/kling-video/v2.5-turbo/pro/text-to-video/api" target="_blank" rel="noopener">fal.ai</a> lalu buat API key di dashboard-nya.</p>
+        <label>API key fal.ai kamu</label><input id="falKey" type="password" placeholder="tempel API key fal.ai kamu di sini" autocomplete="off">
+        <div class="grid g2">
+          <div><label>Durasi video AI</label><select id="falDur"><option value="5">5 detik (±$0,35)</option><option value="10">10 detik (±$0,70)</option></select></div>
+          <div><label>Karakter UGC</label><select id="falChar"><option>Perempuan Indonesia 25 tahun</option><option>Laki-laki Indonesia 28 tahun</option><option>Ibu-ibu Indonesia 35 tahun</option><option>Anak muda Indonesia 20 tahun</option></select></div>
+        </div>
+        <button class="btn" id="btnFal" style="width:100%">Generate video UGC AI part ini</button>
+        <div class="small" id="falProg" style="margin-top:8px"></div>
         <div class="small" id="renderProg" style="margin-top:8px"></div>
         <video id="videoPreview" class="hidden" controls playsinline style="width:100%;max-width:360px;aspect-ratio:9/16;background:#000;border-radius:16px;margin:12px auto;display:block"></video>
         <div style="display:flex;gap:8px;flex-wrap:wrap">

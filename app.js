@@ -1031,6 +1031,52 @@ $("btnRecCam").onclick = async () => {
   camRecorder.start(200); raf = requestAnimationFrame(draw);
 };
 
+/* video UGC AI BYOK fal.ai: key milik member sendiri */
+try{ const savedKey = localStorage.getItem("aiskill-fal-key"); if(savedKey) $("falKey").value = savedKey; }catch(e){}
+$("btnFal").onclick = async () => {
+  if(!currentStory) return $("falProg").textContent = "Generate cerita dulu di atas ya.";
+  const key = $("falKey").value.trim();
+  if(!key) return $("falProg").textContent = "Isi API key fal.ai kamu dulu ya, biayanya dari saldo fal kamu sendiri.";
+  try{ localStorage.setItem("aiskill-fal-key", key); }catch(e){}
+  const part = currentStory.parts[Number($("vPart").value)||0];
+  const dialogue = part.seg.map(s=>s[2]).join(" ").slice(0,700);
+  const prompt = `Authentic UGC selfie video, ${$("falChar").value}, talking directly to phone camera at home, handheld slight shake, natural Indonesian everyday setting, expressive face, story: "${currentStory.title}", part ${part.n} of ${currentStory.parts.length}. The creator speaks Indonesian naturally with this storyline: ${dialogue} Vertical 9:16, realistic skin, no text overlay, no watermark.`;
+  const btn = $("btnFal"); btn.disabled = true;
+  const call = async body => {
+    const r = await fetch("/api/video", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({key, ...body})});
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(j.error || ("HTTP "+r.status));
+    return j;
+  };
+  try{
+    $("falProg").textContent = "Mengirim ke fal.ai pakai key kamu...";
+    const sub = await call({action:"submit", prompt, duration:$("falDur").value});
+    const requestId = sub.request_id;
+    if(!requestId) throw new Error("fal.ai tidak memberi request id");
+    for(let i=0;i<60;i++){
+      await new Promise(r=>setTimeout(r,5000));
+      const st = await call({action:"status", requestId});
+      $("falProg").textContent = "Video UGC AI lagi dibuat di fal.ai... status "+(st.status||"")+" ("+((i+1)*5)+" dtk)";
+      if(st.status === "COMPLETED"){
+        const res = await call({action:"result", requestId});
+        const url = res.video && res.video.url;
+        if(!url) throw new Error("hasil video tidak ada URL-nya");
+        const vid = $("videoPreview"); vid.src = url; vid.classList.remove("hidden");
+        const dl = $("btnDownloadVideo"); dl.href = url; dl.classList.remove("hidden");
+        dl.removeAttribute("download"); dl.target = "_blank"; dl.rel = "noopener";
+        $("falProg").textContent = "✅ Video UGC AI part "+part.n+" jadi. Preview di atas, download lalu posting dari akun kamu sendiri.";
+        btn.disabled = false; return;
+      }
+      if(st.status === "FAILED") throw new Error("generate gagal di fal.ai, cek saldo key kamu");
+    }
+    $("falProg").textContent = "Masih diproses fal.ai lebih dari 5 menit, coba cek lagi nanti dengan generate ulang part ini.";
+  }catch(e){
+    $("falProg").textContent = "Gagal: "+e.message+". Cek API key dan saldo fal.ai kamu ya.";
+  }
+  btn.disabled = false;
+};
+
 /* ticker + reveal */
 $("ticker").innerHTML = ["🔥 Produk viral mingguan","💸 Breakdown komisi","✍️ Naskah unik tiap generate",
   "🚫 Bukan bank konten","🔗 Link affiliate sendiri","🎯 Taktik per platform"]
