@@ -280,7 +280,16 @@ pre{white-space:pre-wrap;background:var(--alt);border-radius:14px;padding:14px;f
         <h3>2. Buat video langsung dari web</h3>
         <p class="small">Pilih part, render video vertikal 9:16 di browser kamu, lalu download. Postingnya dari akun kamu sendiri ya, biar aman dan komisinya masuk ke kamu.</p>
         <label>Part yang mau dijadikan video</label><select id="vPart"><option value="">Generate cerita dulu di atas</option></select>
-        <button class="btn teal" id="btnRender" style="width:100%">Render video 9:16 part ini</button>
+        <button class="btn teal" id="btnRender" style="width:100%">Render video animasi presenter 9:16</button>
+        <h3 style="margin-top:18px">Atau rekam UGC wajah sendiri (paling asli)</h3>
+        <p class="small">Nyalakan kamera + mic, baca naskah part yang tampil sebagai teleprompter, rekam langsung di web ini, hasilnya video UGC vertikal siap download dan posting dari akun kamu.</p>
+        <video id="camPreview" class="hidden" autoplay muted playsinline style="width:100%;max-width:360px;aspect-ratio:9/16;object-fit:cover;background:#000;border-radius:16px;margin:12px auto;display:block;transform:scaleX(-1)"></video>
+        <pre id="teleprompter" class="hidden"></pre>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn small ghost" id="btnCam">📷 Nyalakan kamera + mic</button>
+          <button class="btn small hidden" id="btnRecCam">⏺️ Mulai rekam UGC part ini</button>
+        </div>
+        <div class="small" id="camProg" style="margin-top:8px"></div>
         <div class="small" id="renderProg" style="margin-top:8px"></div>
         <video id="videoPreview" class="hidden" controls playsinline style="width:100%;max-width:360px;aspect-ratio:9/16;background:#000;border-radius:16px;margin:12px auto;display:block"></video>
         <div style="display:flex;gap:8px;flex-wrap:wrap">

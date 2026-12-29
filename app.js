@@ -914,9 +914,29 @@ $("btnRender").onclick = async () => {
         .forEach((ln,i)=>ctx.fillText(ln, 360, 130+i*42));
       ctx.font = "800 30px system-ui, sans-serif"; ctx.fillStyle = "#ffd93d";
       ctx.fillText("PART "+part.n+" / "+currentStory.parts.length, 360, 300);
-      ctx.fillStyle = "#ffffff"; ctx.font = "700 44px system-ui, sans-serif";
-      const lines = wrapText(ctx, scenes[idx], 600);
-      lines.forEach((ln,i)=>ctx.fillText(ln, 360, 520+i*58));
+      /* presenter animasi gaya UGC: wajah ngomong, mulut gerak, tangan melambai */
+      const bob = Math.sin(t/280)*8, mouth = 10 + Math.abs(Math.sin(t/130))*22;
+      ctx.save(); ctx.translate(360, 560+bob);
+      ctx.fillStyle = "#0e7c86"; ctx.beginPath(); ctx.ellipse(0,190,150,120,0,0,7); ctx.fill();
+      ctx.strokeStyle = "#f2c29b"; ctx.lineWidth = 34; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(120,150); ctx.lineTo(215,40+Math.sin(t/200)*28); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-120,150); ctx.lineTo(-190,235); ctx.stroke();
+      ctx.fillStyle = "#f2c29b"; ctx.beginPath(); ctx.arc(0,0,118,0,7); ctx.fill();
+      ctx.fillStyle = "#241612"; ctx.beginPath(); ctx.arc(0,-62,120,Math.PI,0); ctx.fill();
+      ctx.fillRect(-120,-78,240,34);
+      const blink = (t % 2600) > 2450;
+      ctx.fillStyle = "#241612";
+      if(blink){ ctx.fillRect(-62,-12,38,6); ctx.fillRect(26,-12,38,6); }
+      else { ctx.beginPath(); ctx.arc(-44,-10,11,0,7); ctx.arc(44,-10,11,0,7); ctx.fill(); }
+      ctx.fillStyle = "#8a3324"; ctx.beginPath(); ctx.ellipse(0,52,34,mouth,0,0,7); ctx.fill();
+      ctx.fillStyle = "rgba(232,67,147,.45)";
+      ctx.beginPath(); ctx.arc(-76,34,20,0,7); ctx.arc(76,34,20,0,7); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = "rgba(0,0,0,.55)";
+      ctx.beginPath(); ctx.roundRect(36,880,648,270,28); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.font = "700 40px system-ui, sans-serif";
+      const lines = wrapText(ctx, scenes[idx], 580);
+      lines.slice(0,4).forEach((ln,i)=>ctx.fillText(ln, 360, 950+i*54));
       ctx.font = "600 26px system-ui, sans-serif"; ctx.fillStyle = "rgba(255,255,255,.85)";
       ctx.fillText("Aiskill Affiliate Studio", 360, 1210);
       ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(40,1240,640,10);
@@ -935,6 +955,80 @@ $("btnRender").onclick = async () => {
   dl.download = "aiskill-"+currentStory.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,40)+"-part"+part.n+".webm";
   $("renderProg").textContent = "✅ Video part "+part.n+" jadi. Download lalu posting dari akun kamu sendiri, captionnya sudah siap di bawah.";
   btn.disabled = false;
+};
+
+/* rekam UGC wajah sendiri langsung dari web */
+let camStream = null, camRecorder = null, camRecording = false;
+$("btnCam").onclick = async () => {
+  try{
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:"user", width:{ideal:720}, height:{ideal:1280}}, audio:true});
+    const v = $("camPreview"); v.srcObject = camStream; v.classList.remove("hidden");
+    $("btnRecCam").classList.remove("hidden");
+    $("camProg").textContent = "Kamera nyala. Pilih part, lalu mulai rekam sambil baca teleprompter.";
+    if(currentStory){
+      const part = currentStory.parts[Number($("vPart").value)||0];
+      const tp = $("teleprompter"); tp.classList.remove("hidden");
+      tp.textContent = part.seg.map(s=>s[2]).join("\n\n");
+    }
+  }catch(e){
+    $("camProg").textContent = "Kamera/mic tidak bisa diakses. Izinkan akses kamera di browser, lalu coba lagi.";
+  }
+};
+$("btnRecCam").onclick = async () => {
+  if(camRecording && camRecorder){ camRecorder.stop(); return; }
+  if(!currentStory) return $("camProg").textContent = "Generate cerita dulu di atas ya.";
+  if(!camStream) return $("camProg").textContent = "Nyalakan kamera dulu ya.";
+  const part = currentStory.parts[Number($("vPart").value)||0];
+  const canvas = document.createElement("canvas"); canvas.width = 720; canvas.height = 1280;
+  const ctx = canvas.getContext("2d");
+  const out = canvas.captureStream(30);
+  camStream.getAudioTracks().forEach(tr => out.addTrack(tr));
+  const mime = ["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]
+    .find(m => MediaRecorder.isTypeSupported(m)) || "";
+  camRecorder = new MediaRecorder(out, mime ? {mimeType:mime, videoBitsPerSecond:6000000} : undefined);
+  const chunks = []; camRecorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const scenes = part.seg.map(s=>s[2]);
+  const perScene = Math.min(8000, Math.max(4000, currentStory.dur*1000/scenes.length));
+  const total = scenes.length*perScene;
+  let t0 = performance.now(), raf = 0;
+  const draw = now => {
+    if(!camRecording) return;
+    const t = now-t0, idx = Math.min(scenes.length-1, Math.floor(t/perScene));
+    const v = $("camPreview"), vw = v.videoWidth||720, vh = v.videoHeight||1280;
+    const scale = Math.max(720/vw, 1280/vh), dw = vw*scale, dh = vh*scale;
+    ctx.save(); ctx.translate(720,0); ctx.scale(-1,1);
+    ctx.drawImage(v, (720-dw)/2, (1280-dh)/2, dw, dh); ctx.restore();
+    ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(0,0,720,150);
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "800 34px system-ui, sans-serif";
+    wrapText(ctx, currentStory.title, 640).slice(0,2).forEach((ln,i)=>ctx.fillText(ln,360,58+i*42));
+    ctx.fillStyle = "#ffd93d"; ctx.font = "800 28px system-ui, sans-serif";
+    ctx.fillText("PART "+part.n+" / "+currentStory.parts.length, 360, 140);
+    ctx.fillStyle = "rgba(0,0,0,.62)";
+    ctx.beginPath(); ctx.roundRect(30,930,660,250,26); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "700 40px system-ui, sans-serif";
+    wrapText(ctx, scenes[idx], 590).slice(0,4).forEach((ln,i)=>ctx.fillText(ln,360,1000+i*54));
+    ctx.fillStyle = "#ff3b30"; ctx.beginPath(); ctx.arc(52,190,14,0,7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "700 26px system-ui, sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("REC "+Math.floor(t/1000)+" dtk", 78, 200); ctx.textAlign = "center";
+    $("teleprompter").textContent = scenes[idx];
+    $("camProg").textContent = "Merekam UGC part "+part.n+"... baca teks yang tampil, otomatis berhenti di akhir part.";
+    if(t >= total){ camRecorder.stop(); return; }
+    raf = requestAnimationFrame(draw);
+  };
+  camRecorder.onstop = () => {
+    camRecording = false; cancelAnimationFrame(raf);
+    $("btnRecCam").textContent = "⏺️ Mulai rekam UGC part ini";
+    const blob = new Blob(chunks, {type:"video/webm"});
+    const url = URL.createObjectURL(blob);
+    const vid = $("videoPreview"); vid.src = url; vid.classList.remove("hidden");
+    const dl = $("btnDownloadVideo"); dl.href = url; dl.classList.remove("hidden");
+    dl.download = "aiskill-ugc-"+currentStory.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,40)+"-part"+part.n+".webm";
+    $("camProg").textContent = "✅ Video UGC part "+part.n+" jadi. Preview + download di bawah, posting dari akun kamu sendiri.";
+  };
+  camRecording = true; t0 = performance.now();
+  $("btnRecCam").textContent = "⏹️ Stop rekam";
+  camRecorder.start(200); raf = requestAnimationFrame(draw);
 };
 
 /* ticker + reveal */
