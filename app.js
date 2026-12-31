@@ -1,5 +1,5 @@
 "use strict";
-const GATE_LINK = "https://s.shopee.co.id/1qengggujh";
+const GATE_LINK = "https://s.shopee.co.id/3LTbTkTSZ0";
 const $ = id => document.getElementById(id);
 const rp = n => "Rp" + Math.round(n).toLocaleString("id-ID");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
